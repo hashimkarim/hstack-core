@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Report how far the inspiration repos have moved since core/AGENTS.md
- * was last reviewed against them. Read-only; updating core/UPSTREAMS.json
- * after a review is a deliberate, human step.
+ * Report how far the inspiration repos have moved since AGENTS.md was last
+ * reviewed against them. Read-only; updating UPSTREAMS.json after a review
+ * is a deliberate, human step. Exits 2 when any upstream moved.
  *
- *   node scripts/upstream-check.ts
+ *   node scripts/upstream-check.ts      (uses GITHUB_TOKEN when set)
  */
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -13,10 +13,11 @@ import { fileURLToPath } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const { upstreams } = JSON.parse(readFileSync(join(ROOT, "UPSTREAMS.json"), "utf8"));
 
+const headers: Record<string, string> = { "User-Agent": "hstack-core-upstream-check", Accept: "application/vnd.github+json" };
+if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+
 async function gh(path: string) {
-  const res = await fetch(`https://api.github.com/${path}`, {
-    headers: { "User-Agent": "hashstack-upstream-check", Accept: "application/vnd.github+json" },
-  });
+  const res = await fetch(`https://api.github.com/${path}`, { headers });
   if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
   return res.json();
 }
@@ -38,3 +39,4 @@ for (const u of upstreams) {
 console.log(stale === 0
   ? "\ncore is reviewed against all upstreams."
   : `\n${stale} upstream(s) moved. Read the compare link(s); if an idea earns a place, re-distill it into AGENTS.md and update UPSTREAMS.json.`);
+process.exitCode = stale === 0 ? 0 : 2;
