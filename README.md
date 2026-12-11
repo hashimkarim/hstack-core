@@ -30,7 +30,9 @@ Ideas can't be `git pull`ed — they're re-distilled, never pasted.
 [UPSTREAMS.json](UPSTREAMS.json) records the upstream commit each source was
 last reviewed at; `node scripts/upstream-check.ts` reports what has moved
 since, with compare links. When an upstream idea earns a place, it's
-reworded into AGENTS.md and the review SHA is bumped.
+reworded into AGENTS.md and the review SHA is bumped. A weekly workflow
+runs the same check and keeps a single "Upstreams moved" issue open while
+anything is unreviewed.
 
 Consumers pin rather than track: hashstack ships a snapshot of AGENTS.md
 and records the exact commit it came from in its `core/CORE_LOCK.json`.
