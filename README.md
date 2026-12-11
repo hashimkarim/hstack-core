@@ -32,6 +32,9 @@ last reviewed at; `node scripts/upstream-check.ts` reports what has moved
 since, with compare links. When an upstream idea earns a place, it's
 reworded into AGENTS.md and the review SHA is bumped.
 
+Consumers pin rather than track: hashstack ships a snapshot of AGENTS.md
+and records the exact commit it came from in its `core/CORE_LOCK.json`.
+
 ## License
 
 MIT.
