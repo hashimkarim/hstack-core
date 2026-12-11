@@ -2,7 +2,8 @@
 /**
  * Report how far the inspiration repos have moved since AGENTS.md was last
  * reviewed against them. Read-only; updating UPSTREAMS.json after a review
- * is a deliberate, human step. Exits 2 when any upstream moved.
+ * is a deliberate, human step. Exits 2 when any upstream moved, 1 when a
+ * check itself failed.
  *
  *   node scripts/upstream-check.ts      (uses GITHUB_TOKEN when set)
  */
@@ -23,6 +24,7 @@ async function gh(path: string) {
 }
 
 let stale = 0;
+let errors = 0;
 for (const u of upstreams) {
   try {
     const cmp = await gh(`repos/${u.repo}/compare/${u.last_reviewed}...HEAD`);
@@ -33,10 +35,12 @@ for (const u of upstreams) {
     if (ahead > 0) console.log(`${"".padEnd(38)} review: https://github.com/${u.repo}/compare/${u.last_reviewed}...HEAD`);
   } catch (e) {
     console.log(`${u.repo.padEnd(38)} CHECK FAILED: ${(e as Error).message}`);
-    stale++;
+    errors++;
   }
 }
+if (errors) console.log(`\n${errors} check(s) failed; this run proves nothing about those upstreams.`);
 console.log(stale === 0
-  ? "\ncore is reviewed against all upstreams."
+  ? errors ? "" : "\ncore is reviewed against all upstreams."
   : `\n${stale} upstream(s) moved. Read the compare link(s); if an idea earns a place, re-distill it into AGENTS.md and update UPSTREAMS.json.`);
-process.exitCode = stale === 0 ? 0 : 2;
+// 1 = a check failed (don't open a review issue on an outage), 2 = drift found.
+process.exitCode = errors ? 1 : stale ? 2 : 0;
